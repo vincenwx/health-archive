@@ -37,11 +37,15 @@ npm run dev / preview
 ## 部署流程（GitHub Pages）
 
 1. `npm run build`
-2. `cd dist && git add -A && git commit -m "deploy" && git push origin main:gh-pages --force`（dist 是独立 git 仓库，本地分支叫 `main`，推到远端 `gh-pages` 分支；`git push origin gh-pages` 会报 refspec 错误）
-3. 源码改动提交并推送 main 分支
-4. 线上约 1 分钟生效；**注意 npm 管道失败时 `| tail` 会吞退出码**，部署脚本里要先判断构建是否成功（且 grep "error TS" 不够——`tsc` 找不到等 npm 错误也要查，node_modules 长期未动可能被清掉，先 `npm install`）
+2. **部署前必查**：`git -C dist rev-parse --git-dir` 必须返回 `.git`（dist 是嵌套的独立 git 仓库，分支 `gh-pages`，remote 指向同仓库）。若报错说明 `.git` 丢失——此时在主仓库里执行 git 命令会误操作源码树！先恢复：`git -C dist init -b gh-pages && git -C dist remote add origin https://github.com/vincenwx/health-archive`
+3. `git -C dist add -A && git -C dist commit -m "deploy" && git -C dist push origin gh-pages --force`
+4. 推完立刻核对：`git fetch origin gh-pages && git ls-tree --name-only origin/gh-pages` 应只见 `assets/ icons/ index.html manifest.webmanifest registerSW.js sw.js workbox-*.js`；若出现 `src/ package.json` 就是推错了，马上强推修正
+5. 源码改动提交并推送 main 分支
+6. 线上约 1 分钟生效；**注意 npm 管道失败时 `| tail` 会吞退出码**，部署脚本里要先判断构建是否成功（且 grep "error TS" 不够——`tsc` 找不到等 npm 错误也要查，node_modules 长期未动可能被清掉，先 `npm install`）
 
 ## 历史教训（勿重蹈）
+
+- **2026-12-18 事故**：dist 的嵌套 `.git` 丢失后，`cd dist && git ...` 实际操作的是主仓库，把源码树（含日志文件）当"产物"强推上 gh-pages，线上短暂损坏。修复：重建嵌套仓库 + 重推产物 + 核对 ls-tree。教训：**任何 git 操作前先确认自己在哪个仓库**，部署后必 ls-tree 验证产物
 
 - **绝对不要**给交互元素加 `onTouchEnd` 双通道触发——Chrome Android 会吞合成点击（曾导致图片点不开）
 - 输入框隐藏用移屏方式（left:-9999px），不用 display:none（旧内核不触发 change）
