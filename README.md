@@ -2,7 +2,7 @@
 
 家庭医疗单据的存储、查询、分析与提醒。纯本地 PWA：数据只保存在你自己的设备浏览器里，无服务器、无账号。
 
-**当前版本**：v1.0.0（全功能正式版） · **线上地址**：https://vincenwx.github.io/health-archive/
+**当前版本**：v1.1.3 · **线上地址**：https://vincenwx.github.io/health-archive/
 
 ## 功能总览
 
@@ -30,7 +30,7 @@ npm run preview    # 本地预览
 npm run icons      # 重新生成 PWA 图标
 ```
 
-**线上部署（GitHub Pages）**：仓库 `vincenwx/health-archive`（公开），`main` 分支为源码，`gh-pages` 分支为构建产物。更新流程：`npm run build` 后把 `dist/` 内容提交并推送到 `gh-pages` 分支即可，一分钟生效。
+**线上部署（GitHub Pages）**：仓库 `vincenwx/health-archive`（公开），`main` 分支为源码，`gh-pages` 分支为构建产物。更新流程：`npm run build` 后把 `dist/` 内容提交并推送到 `gh-pages` 分支即可，一分钟生效。`dist/` 是嵌套的独立 git 仓库，操作前后的检查步骤见 `DEPLOY.md`（跳过检查曾导致源码被误推上线）。
 
 ## 数据与隐私
 

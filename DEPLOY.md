@@ -11,12 +11,16 @@
 ### 更新流程
 
 ```bash
+git -C dist rev-parse --git-dir        # 前置检查：必须返回 .git；若丢失，先执行
+#   git -C dist init -b gh-pages && git -C dist remote add origin https://github.com/vincenwx/health-archive
 npm run build
-cd dist
-git add -A && git commit -m "deploy" && git push origin gh-pages --force
+git -C dist add -A && git -C dist commit -m "deploy" && git -C dist push origin gh-pages --force
+git fetch origin gh-pages && git ls-tree --name-only origin/gh-pages   # 核对：应只有构建产物（assets/ icons/ index.html 等）
 ```
 
-GitHub Pages 构建约 1 分钟生效；已安装的 PWA 会在下次打开时自动更新（必要时刷新一次）。
+⚠️ `dist/` 是嵌套的独立 git 仓库。若其 `.git` 丢失，`cd dist` 后的 git 命令会向上操作**主仓库**、把源码推上 gh-pages（2026-12-18 曾发生），所以前置检查和推后核对不可省。
+
+GitHub Pages 构建约 1 分钟生效；已安装的 PWA 不会立刻换血——需**彻底关闭应用再打开，重复两轮**（服务线程装好后，页面要一次冷启动才加载新包）。
 
 ### 手机安装
 
@@ -31,4 +35,4 @@ GitHub Pages 构建约 1 分钟生效；已安装的 PWA 会在下次打开时�
 ## 注意
 
 - 每台设备的数据相互独立；换设备/换域名用「导出备份 → 导入恢复」迁移
-- 版本更新后如页面无变化，刷新一至两次即可（离线缓存切换）
+- 版本更新后如页面无变化，把应用彻底关闭再打开，重复两轮即可（离线缓存切换；首页版本号可确认）
