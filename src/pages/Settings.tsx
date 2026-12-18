@@ -497,9 +497,11 @@ function AiSection() {
 
   useEffect(() => {
     if (cfg && !loaded) {
-      setBaseUrl(cfg.baseUrl)
-      setApiKey(cfg.apiKey)
-      setModel(cfg.model)
+      // 智谱浏览器直连已失效（2026-12）：检测到旧配置时自动切换到硅基流动，用户只需换新 Key
+      const legacy = /bigmodel\.cn/.test(cfg.baseUrl)
+      setBaseUrl(legacy ? DEFAULT_AI.baseUrl : cfg.baseUrl)
+      setModel(legacy ? DEFAULT_AI.model : cfg.model)
+      setApiKey(legacy ? '' : cfg.apiKey)
       setLoaded(true)
     }
   }, [cfg, loaded])
@@ -507,7 +509,7 @@ function AiSection() {
   if (!cfg) return null
   const current = { baseUrl: baseUrl.trim() || DEFAULT_AI.baseUrl, apiKey: apiKey.trim(), model: model.trim() || DEFAULT_AI.model }
   const configured = apiKey.trim().length > 0
-  const zhipuLegacy = /bigmodel\.cn/.test(current.baseUrl)
+  const zhipuLegacy = loaded && /bigmodel\.cn/.test(cfg.baseUrl)
 
   const save = async () => {
     await db.settings.put({ key: 'aiConfig', value: current })
@@ -541,9 +543,10 @@ function AiSection() {
         </p>
         {zhipuLegacy && (
           <div className="rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-700 ring-1 ring-amber-200">
-            ⚠️ 智谱接口 2026 年 12 月起不再支持浏览器直连（预检被网关拦截），所有请求都会报「网络请求失败」。
-            请点击下方「硅基流动（推荐）」预设，到 <span className="font-medium">siliconflow.cn</span> 注册并创建新的
-            API Key（原有智谱 Key 在那边不可用），模型可继续用同款 GLM-5.3-Flash。
+            ⚠️ 智谱接口 2026 年 12 月起不再支持浏览器直连，原配置已失效。
+            <span className="font-medium">已自动帮你把接口地址和模型切换为硅基流动（同款 GLM-5.3-Flash）</span>
+            ，只差一步：到 <span className="font-medium">siliconflow.cn</span> 用手机号注册 → API 密钥 →
+            新建并粘贴到下方 → 保存 → 测试连接。原智谱 Key 在硅基流动不可用，必须新建。
           </div>
         )}
         <div className="text-xs text-stone-400">
