@@ -39,6 +39,13 @@ export const AI_PROVIDERS: { name: string; baseUrl: string; model: string; note:
     ok: true,
   },
   {
+    name: 'DeepSeek 官方',
+    baseUrl: 'https://api.deepseek.com/v1',
+    model: 'deepseek-flash',
+    note: '官方直连；deepseek-flash 支持拍照识别（V4.1 视觉版），价格低（单张约一两分钱），thinking 参数与智谱同格式',
+    ok: true,
+  },
+  {
     name: '智谱 GLM',
     baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
     model: 'glm-5.3-flash',
