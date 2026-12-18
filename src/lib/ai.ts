@@ -80,42 +80,78 @@ export function blobToDataUrl(blob: Blob): Promise<string> {
   })
 }
 
+/** 单次请求超时（毫秒）：识别一张图一般十几秒，解读多张图放宽 */
+const REQUEST_TIMEOUT = 120_000
+
+/** 把黏贴可能带进来的空白/换行清理掉（Authorization 头里有换行会让 fetch 直接抛错） */
+function sanitizeCfg(cfg: AiConfig): AiConfig {
+  return {
+    baseUrl: cfg.baseUrl.trim().replace(/\/+$/, ''),
+    apiKey: cfg.apiKey.replace(/\s+/g, ''),
+    model: (cfg.model.trim() || DEFAULT_AI.model).trim(),
+  }
+}
+
+function describeNetError(e: unknown): string {
+  if (e instanceof DOMException && e.name === 'AbortError') return '请求超时（2 分钟无响应）'
+  const m = e instanceof Error ? e.message : String(e)
+  return m || '浏览器未收到任何响应'
+}
+
+function describeAsTimeout(): Error {
+  return new Error('请求超时（2 分钟无响应）：模型繁忙或网络过慢，请稍后重试')
+}
+
 export async function chatCompletion(
   cfg: AiConfig,
   messages: unknown[],
   maxTokens?: number,
   thinkingDisabled = false,
 ): Promise<string> {
-  if (!cfg.apiKey) throw new Error('未配置 API Key')
-  const url = `${cfg.baseUrl.replace(/\/+$/, '')}/chat/completions`
+  const safe = sanitizeCfg(cfg)
+  if (!safe.apiKey) throw new Error('未配置 API Key')
+  const url = `${safe.baseUrl}/chat/completions`
   const buildBody = (withThinking: boolean) =>
     JSON.stringify({
-      model: cfg.model,
+      model: safe.model,
       messages,
       temperature: 0.1,
       ...(maxTokens ? { max_tokens: maxTokens } : {}),
       ...(withThinking ? { thinking: { type: 'disabled' } } : {}),
     })
-  const send = (body: string) =>
-    fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cfg.apiKey}` },
-      body,
-    })
-
-  let res: Response
-  try {
-    res = await send(buildBody(thinkingDisabled))
-  } catch {
-    throw new Error('网络请求失败（请检查网络或接口地址是否支持浏览器直连）')
+  const send = async (body: string): Promise<Response> => {
+    // 超时保护：无响应不再永久挂起
+    const ctrl = new AbortController()
+    const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT)
+    try {
+      return await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${safe.apiKey}` },
+        body,
+        signal: ctrl.signal,
+      })
+    } finally {
+      clearTimeout(timer)
+    }
   }
+  // 手机网络抖动（切 Wi-Fi/信号弱）很常见，快速失败时自动重试一次；超时不重试（服务端慢，重试只会更久）
+  const sendWithRetry = async (body: string): Promise<Response> => {
+    try {
+      return await send(body)
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') throw describeAsTimeout()
+      return await send(body).catch((e2) => {
+        throw new Error(
+          `网络请求失败（${describeNetError(e2)}）：请检查设备能否上网，或到「设置 → AI 识别」点「测试连接」排查`,
+        )
+      })
+    }
+  }
+
+  let res = await sendWithRetry(buildBody(thinkingDisabled))
   // 个别模型不认识 thinking 参数时自动去掉重试
   if (!res.ok && res.status === 400 && thinkingDisabled) {
-    try {
-      res = await send(buildBody(false))
-    } catch {
-      throw new Error('网络请求失败（请检查网络或接口地址是否支持浏览器直连）')
-    }
+    res = await sendWithRetry(buildBody(false))
   }
   if (!res.ok) {
     const t = await res.text().catch(() => '')
