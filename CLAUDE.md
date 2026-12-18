@@ -37,9 +37,9 @@ npm run dev / preview
 ## 部署流程（GitHub Pages）
 
 1. `npm run build`
-2. `cd dist && git add -A && git commit -m "deploy" && git push origin gh-pages --force`（dist 是独立 git 仓库，remote 指向 health-archive 仓库的 gh-pages 分支）
+2. `cd dist && git add -A && git commit -m "deploy" && git push origin main:gh-pages --force`（dist 是独立 git 仓库，本地分支叫 `main`，推到远端 `gh-pages` 分支；`git push origin gh-pages` 会报 refspec 错误）
 3. 源码改动提交并推送 main 分支
-4. 线上约 1 分钟生效；**注意 npm 管道失败时 `| tail` 会吞退出码**，部署脚本里要先判断构建是否成功
+4. 线上约 1 分钟生效；**注意 npm 管道失败时 `| tail` 会吞退出码**，部署脚本里要先判断构建是否成功（且 grep "error TS" 不够——`tsc` 找不到等 npm 错误也要查，node_modules 长期未动可能被清掉，先 `npm install`）
 
 ## 历史教训（勿重蹈）
 
