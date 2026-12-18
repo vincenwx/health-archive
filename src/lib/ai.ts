@@ -24,22 +24,15 @@ export interface AiConfig {
 }
 
 export const DEFAULT_AI: AiConfig = {
-  baseUrl: 'https://api.siliconflow.cn/v1',
+  baseUrl: 'https://api.deepseek.com/v1',
   apiKey: '',
-  model: 'zai-org/GLM-5.3-Flash',
+  model: 'deepseek-flash',
 }
 
 /** 服务商预设（2026-12 实测浏览器预检 CORS：智谱全域名失效，其余正常） */
 export const AI_PROVIDERS: { name: string; baseUrl: string; model: string; note: string; ok: boolean }[] = [
   {
-    name: '硅基流动（推荐）',
-    baseUrl: 'https://api.siliconflow.cn/v1',
-    model: 'zai-org/GLM-5.3-Flash',
-    note: '国内直连、注册最轻（手机号）、新用户送额度，同款 GLM-5.3-Flash 视觉模型',
-    ok: true,
-  },
-  {
-    name: 'DeepSeek 官方',
+    name: 'DeepSeek 官方（推荐）',
     baseUrl: 'https://api.deepseek.com/v1',
     model: 'deepseek-flash',
     note: '官方直连；deepseek-flash 支持拍照识别（V4.1 视觉版），价格低（单张约一两分钱），thinking 参数与智谱同格式',
@@ -181,6 +174,8 @@ export async function chatCompletion(
   if (!res.ok) {
     const t = await res.text().catch(() => '')
     let msg = `接口返回 ${res.status}`
+    // 404/405 几乎都是接口地址手输错了（正确形态如 https://api.deepseek.com/v1）
+    if (res.status === 404 || res.status === 405) msg += '（接口地址可能填错了：请用「服务商预设」自动填写，不要手动输入网址）'
     try {
       const j = JSON.parse(t) as { error?: { message?: string } }
       msg += `：${j?.error?.message ?? t.slice(0, 160)}`

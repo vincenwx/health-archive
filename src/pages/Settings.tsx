@@ -544,23 +544,28 @@ function AiSection() {
         {zhipuLegacy && (
           <div className="rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-700 ring-1 ring-amber-200">
             ⚠️ 智谱接口 2026 年 12 月起不再支持浏览器直连，原配置已失效。
-            <span className="font-medium">已自动帮你把接口地址和模型切换为硅基流动（同款 GLM-5.3-Flash）</span>
-            ，只差一步：到 <span className="font-medium">siliconflow.cn</span> 用手机号注册 → API 密钥 →
-            新建并粘贴到下方 → 保存 → 测试连接。原智谱 Key 在硅基流动不可用，必须新建。
+            <span className="font-medium">已自动帮你把接口地址和模型切换为 DeepSeek 官方（deepseek-flash，支持拍照识别）</span>
+            ，只差一步：到 <span className="font-medium">platform.deepseek.com</span> 注册 → API keys →
+            新建并粘贴到下方 → 保存 → 测试连接。原智谱 Key 在 DeepSeek 不可用，必须新建。
           </div>
         )}
         <div className="text-xs text-stone-400">
-          推荐使用硅基流动（国内直连、注册最轻、有免费额度）：
+          推荐使用 DeepSeek 官方接口（国内直连、价格低、deepseek-flash 支持拍照识别）：
           <a
-            href="https://siliconflow.cn"
+            href="https://platform.deepseek.com"
             target="_blank"
             rel="noreferrer"
             className="text-teal-600 underline"
           >
-            siliconflow.cn
+            platform.deepseek.com
           </a>{' '}
-          注册 → API 密钥 → 新建并复制黏贴到下方
+          注册 → API keys → 创建并复制黏贴到下方
         </div>
+        {configured && !AI_PROVIDERS.some((p) => p.ok && p.baseUrl.replace(/\/+$/, '') === current.baseUrl.replace(/\/+$/, '')) && (
+          <div className="rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-700 ring-1 ring-amber-200">
+            ⚠️ 接口地址与预设不一致，请求被服务器拒绝（如 404/405）多半是它造成的。点上方「DeepSeek 官方（推荐）」自动填写即可。
+          </div>
+        )}
         <Field label="服务商预设">
           <div className="flex flex-wrap gap-2">
             {AI_PROVIDERS.map((p) => (

@@ -17,7 +17,7 @@
 - 路由用 **HashRouter**；全屏层/弹窗一律 **createPortal 挂 body**（老内核滚动容器内 fixed 定位有 bug）
 - 所有资源引用用**相对路径**（./icons/... ./manifest.webmanifest，PWA start_url:'.' scope:'./'）
 - 文件附件存 **ArrayBuffer 而非 Blob**（老 Safari/WebView 不支持 IDB 存 Blob），读取兼容旧 blob 字段
-- AI 集成：`src/lib/ai.ts`，OpenAI 兼容接口直连（**默认硅基流动 `zai-org/GLM-5.3-Flash`**；智谱 open.bigmodel.cn 自 2026-12 起网关不响应浏览器预检 CORS，浏览器直连已全面失效，勿再设为默认/推荐），Key 存本地 settings，服务商预设 AI_PROVIDERS。识别/解读/分析/问答全在此文件
+- AI 集成：`src/lib/ai.ts`，OpenAI 兼容接口直连（**默认 DeepSeek 官方 `deepseek-flash`（V4.1 视觉版）**；用户明确要求不用硅基流动，已全量移除。智谱 open.bigmodel.cn 自 2026-12 起网关不响应浏览器预检 CORS，浏览器直连已全面失效，勿再设为默认/推荐），Key 存本地 settings，服务商预设 AI_PROVIDERS。识别/解读/分析/问答全在此文件
 - Dexie schema 在 `src/db.ts`（v2 含提醒中心三表）；APP_VERSION 常量也在 db.ts
 
 ## 关键目录
