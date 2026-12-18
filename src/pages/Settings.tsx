@@ -26,7 +26,7 @@ import {
 import { fmtDateTime, fmtSize } from '../lib/format'
 import { PBKDF2_ITERATIONS, hashPassword, isSecureEnough, newId, randomSalt, verifyPassword } from '../lib/crypto'
 import { exportBackup, importBackup } from '../lib/backup'
-import { DEFAULT_AI, testAiConnection, type AiConfig } from '../lib/ai'
+import { AI_PROVIDERS, DEFAULT_AI, testAiConnection, type AiConfig } from '../lib/ai'
 import { autoBackupToSavedDir, type AutoDirHandle } from '../lib/backup'
 import { blobToArrayBuffer } from '../lib/image'
 import { today } from '../lib/format'
@@ -488,6 +488,7 @@ function SecuritySection() {
 
 function AiSection() {
   const cfg = useLiveQuery(() => getSetting<AiConfig>('aiConfig', DEFAULT_AI), [])
+  const [baseUrl, setBaseUrl] = useState('')
   const [apiKey, setApiKey] = useState('')
   const [model, setModel] = useState('')
   const [loaded, setLoaded] = useState(false)
@@ -496,6 +497,7 @@ function AiSection() {
 
   useEffect(() => {
     if (cfg && !loaded) {
+      setBaseUrl(cfg.baseUrl)
       setApiKey(cfg.apiKey)
       setModel(cfg.model)
       setLoaded(true)
@@ -503,8 +505,9 @@ function AiSection() {
   }, [cfg, loaded])
 
   if (!cfg) return null
-  const current = { baseUrl: cfg.baseUrl, apiKey: apiKey.trim(), model: model.trim() || DEFAULT_AI.model }
+  const current = { baseUrl: baseUrl.trim() || DEFAULT_AI.baseUrl, apiKey: apiKey.trim(), model: model.trim() || DEFAULT_AI.model }
   const configured = apiKey.trim().length > 0
+  const zhipuLegacy = /bigmodel\.cn/.test(current.baseUrl)
 
   const save = async () => {
     await db.settings.put({ key: 'aiConfig', value: current })
@@ -536,18 +539,59 @@ function AiSection() {
           配置后，上传单据照片可一键识别医院、日期、诊断、金额、药品、化验指标。
           识别时单据图片会发送给你配置的模型服务商；不配置则全部手动填写，数据不出设备。
         </p>
+        {zhipuLegacy && (
+          <div className="rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-700 ring-1 ring-amber-200">
+            ⚠️ 智谱接口 2026 年 12 月起不再支持浏览器直连（预检被网关拦截），所有请求都会报「网络请求失败」。
+            请点击下方「硅基流动（推荐）」预设，到 <span className="font-medium">siliconflow.cn</span> 注册并创建新的
+            API Key（原有智谱 Key 在那边不可用），模型可继续用同款 GLM-5.3-Flash。
+          </div>
+        )}
         <div className="text-xs text-stone-400">
-          推荐使用智谱 GLM（国内直连、有免费额度）：
+          推荐使用硅基流动（国内直连、注册最轻、有免费额度）：
           <a
-            href="https://open.bigmodel.cn"
+            href="https://siliconflow.cn"
             target="_blank"
             rel="noreferrer"
             className="text-teal-600 underline"
           >
-            open.bigmodel.cn
+            siliconflow.cn
           </a>{' '}
-          注册 → API Keys → 复制黏贴到下方
+          注册 → API 密钥 → 新建并复制黏贴到下方
         </div>
+        <Field label="服务商预设">
+          <div className="flex flex-wrap gap-2">
+            {AI_PROVIDERS.map((p) => (
+              <button
+                key={p.name}
+                type="button"
+                onClick={() => {
+                  setBaseUrl(p.baseUrl)
+                  setModel(p.model)
+                  setTestResult(null)
+                }}
+                className={`rounded-full px-3 py-1.5 text-xs font-medium ring-1 active:opacity-70 ${
+                  p.ok
+                    ? 'bg-teal-50 text-teal-700 ring-teal-200'
+                    : 'bg-stone-100 text-stone-400 line-through ring-stone-200'
+                }`}
+                title={p.note}
+              >
+                {p.name}
+              </button>
+            ))}
+          </div>
+        </Field>
+        <Field label="接口地址（OpenAI 兼容）">
+          <input
+            type="text"
+            className={inputCls}
+            value={baseUrl}
+            onChange={(e) => setBaseUrl(e.target.value)}
+            placeholder={DEFAULT_AI.baseUrl}
+            autoCapitalize="off"
+            autoCorrect="off"
+          />
+        </Field>
         <Field label="API Key">
           <input
             type="password"

@@ -24,10 +24,28 @@ export interface AiConfig {
 }
 
 export const DEFAULT_AI: AiConfig = {
-  baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
+  baseUrl: 'https://api.siliconflow.cn/v1',
   apiKey: '',
-  model: 'glm-5.3-flash',
+  model: 'zai-org/GLM-5.3-Flash',
 }
+
+/** 服务商预设（2026-12 实测浏览器预检 CORS：智谱全域名失效，其余正常） */
+export const AI_PROVIDERS: { name: string; baseUrl: string; model: string; note: string; ok: boolean }[] = [
+  {
+    name: '硅基流动（推荐）',
+    baseUrl: 'https://api.siliconflow.cn/v1',
+    model: 'zai-org/GLM-5.3-Flash',
+    note: '国内直连、注册最轻（手机号）、新用户送额度，同款 GLM-5.3-Flash 视觉模型',
+    ok: true,
+  },
+  {
+    name: '智谱 GLM',
+    baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
+    model: 'glm-5.3-flash',
+    note: '2026-12 起网关不再响应浏览器预检（CORS），浏览器直连全部失效，暂不可用',
+    ok: false,
+  },
+]
 
 export interface ExtractResult {
   docName?: string // 单据简短名称（用于文件命名）
