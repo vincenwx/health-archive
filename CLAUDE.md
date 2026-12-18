@@ -1,6 +1,6 @@
 # CLAUDE.md — 家庭健康档案 项目记忆
 
-> 任何 AI 会话进入本项目时先读本文件。最后更新：2026-09-14（v1.0.0 交付）
+> 任何 AI 会话进入本项目时先读本文件。最后更新：2026-12-18（v1.1.3，AI 服务商迁移至 DeepSeek 官方）
 
 ## 项目概述
 
@@ -48,11 +48,10 @@ npm run dev / preview
 - **2026-12-18 事故**：dist 的嵌套 `.git` 丢失后，`cd dist && git ...` 实际操作的是主仓库，把源码树（含日志文件）当"产物"强推上 gh-pages，线上短暂损坏。修复：重建嵌套仓库 + 重推产物 + 核对 ls-tree。教训：**任何 git 操作前先确认自己在哪个仓库**，部署后必 ls-tree 验证产物
 - **服务商可用性会过期**：选默认 AI 服务商前先实测浏览器预检 CORS（`curl -X OPTIONS` 看 `access-control-allow-origin`）。用户实际在用 **DeepSeek 官方 `deepseek-flash`（2026-12-18 验证连通）**；Key 与接口地址必须同源，地址手输错（如填官网域名）会报 404/405，已用「服务商预设一键填写+不符警告」防护
 - **PWA 升级用户侧需两轮冷启动**（SW 装好≠页面换血）：用户反馈"改了没生效/界面里没有新功能"时，第一怀疑是设备卡旧包——先让用户核对首页版本号，彻底关闭重开两轮，再排查别的
-
 - **绝对不要**给交互元素加 `onTouchEnd` 双通道触发——Chrome Android 会吞合成点击（曾导致图片点不开）
 - 输入框隐藏用移屏方式（left:-9999px），不用 display:none（旧内核不触发 change）
 - LLM 输出**避免 JSON 格式**用于展示文本（解读/分析用纯文本+【段落】结构）；识别等结构化提取仍用 JSON 但解析要有兜底
-- max_tokens 会包含思考 token：GLM-5 系列**解读类任务传 `thinking:{type:'disabled'}`** 并放宽 max_tokens，否则正文被截断（chatCompletion 已支持自动重试兜底）
+- max_tokens 会包含思考 token：GLM-5 / DeepSeek 系列**解读类任务传 `thinking:{type:'disabled'}`**（两家参数格式相同）并放宽 max_tokens，否则正文被截断（chatCompletion 已支持 400 自动重试兜底）
 - 发给 AI 的图片先压到 1280px（`toAiImage`），控制请求体积
 - PWA/清单/图标引用全部相对路径；全屏层必须 Portal；构建产物禁止出现 `src="/..."` 绝对引用
 - 项目的 CLAUDE.md、README.md、DEPLOY.md 在版本发布时同步更新
